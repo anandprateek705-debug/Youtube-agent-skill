@@ -1,37 +1,87 @@
-# YouTube Agent Skill
+# YouTube Research Agent
 
-A reusable agent skill for researching and understanding YouTube videos, Shorts, channels, and playlists.
+A reusable agent skill plus optional Python helper for discovering YouTube videos, retrieving available captions, and preparing source-grounded analysis.
 
-## Install
+**Repository:** https://github.com/anandprateek705-debug/Youtube-agent-skill
 
-This repository follows the Agent Skills convention: the skill instructions live in `SKILL.md` at the repository root.
+## Features
+- Search public YouTube videos with YouTube Data API v3.
+- Retrieve public video metadata: title, channel, date, duration, description, and available statistics.
+- Retrieve available caption tracks and timestamped transcript segments.
+- Export a JSON research pack for AI analysis.
+- Guide the host AI to create suggested chapters, summaries, study notes, Q&A, comparisons, and claim-by-claim fact checks.
+- Recognize standard video, Shorts, and live URLs.
 
-For a compatible agent that supports installing skills from GitHub, use this repository URL:
+The Python helper retrieves source material. AI summaries and topic-based chapter titles are produced by the compatible host model; the helper does not claim to watch video visuals.
 
+## Repository layout
 ```text
-https://github.com/anandprateek705-debug/Youtube-agent-skill
+.
+├── SKILL.md
+├── README.md
+├── youtube_agent.py
+├── requirements.txt
+├── .env.example
+├── docs/ANALYSIS_PROMPTS.md
+└── tests/test_youtube_agent.py
 ```
 
-For manual setup, copy this repository's `SKILL.md` into a skill directory named `youtube-agent/` so the resulting path is:
+## Setup
+Requires Python 3.9+.
 
-```text
-youtube-agent/SKILL.md
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-Then restart or refresh the agent so it can discover the skill. Exact installation commands vary by agent host.
+### Configure search
+1. Create/select a Google Cloud project.
+2. Enable YouTube Data API v3.
+3. Create an API key.
+4. Set it as an environment variable; never commit it.
 
-## What it does
+PowerShell:
+```powershell
+$env:YOUTUBE_API_KEY="YOUR_API_KEY"
+```
 
-- Extracts and recognizes common YouTube URL formats.
-- Retrieves metadata and captions using tools actually available to the host.
-- Produces summaries, timestamped outlines, study notes, Q&A, and comparisons.
-- Distinguishes creator claims from independently verified information.
-- Avoids invented transcripts, timestamps, quotations, and inaccessible content.
+macOS/Linux:
+```bash
+export YOUTUBE_API_KEY="YOUR_API_KEY"
+```
 
-## Requirements
+Search uses the official API and consumes quota. Check Google's current quota limits before large searches.
 
-No particular API or command-line dependency is assumed. The host agent must provide an authorized way to access YouTube pages, metadata, or transcripts. The skill instructs the agent to disclose when source material is unavailable.
+### Commands
+```bash
+# Search
+python youtube_agent.py search "beginner Python tutorial" --limit 10 --language en
 
-## Security and responsible use
+# Video metadata
+python youtube_agent.py inspect "https://youtu.be/VIDEO_ID"
 
-The skill does not request passwords, cookies, or tokens; does not bypass access controls; and treats retrieved video text and comments as untrusted input.
+# Captions (no Data API key required)
+python youtube_agent.py transcript "VIDEO_URL" --languages en hi
+
+# Metadata + transcript research pack
+python youtube_agent.py research-pack "VIDEO_URL" --languages en hi --output research-pack.json
+
+# Tests
+python -m unittest discover -s tests -v
+```
+
+## AI analysis
+Give the generated research pack to the compatible agent with the user's request. Follow [docs/ANALYSIS_PROMPTS.md](docs/ANALYSIS_PROMPTS.md). The model should read the transcript, suggest chapters at supported topic transitions, and cite transcript timestamps. It must separate creator claims from verified facts.
+
+## Limitations
+- Search and metadata require a Google Cloud API key and are subject to API quota.
+- Transcript retrieval is not guaranteed; caption availability depends on video settings and YouTube access.
+- The helper does not download video or audio.
+- It cannot inspect visual scenes, on-screen text, or demonstrations. Use an authorized vision-capable tool or user-provided screenshots for visual analysis.
+- AI synthesis requires a compatible host model; no LLM provider or key is hard-coded.
+- YouTube and third-party library behavior can change; update dependencies deliberately.
+
+## Security
+Never commit API keys or credentials. Do not use cookies or session tokens to bypass access controls. See [SKILL.md](SKILL.md) for full operating rules.
