@@ -27,7 +27,7 @@ The Python helper retrieves source material. AI summaries and topic-based chapte
 ```
 
 ## Setup
-Requires Python 3.9+.
+Requires Python 3.10+.
 
 ```bash
 python -m venv .venv
